@@ -20,6 +20,9 @@ public class ProductController {
     public List<Product> getAllProducts() {
         return productService.getAllProducts();
     }
+    @GetMapping("/products/summaries") public List<String> getSummaries()
+    { return productService.getAllSummaries();
+    }
 
     @GetMapping("/products/{id}")
     public Product getProductById(@PathVariable Long id) {
@@ -36,9 +39,6 @@ public class ProductController {
         return productService.findByName(name);
     }
 
-    // postmapping of a digital product
-    @PostMapping("/products/digital")
-    public Product createDigitalProduct(@RequestBody DigitalProduct digitalProduct) {
-        return productService.createDigitalProduct(digitalProduct);
-    }
+    // Product is abstract, so Jackson needs a concrete DigitalProduct for the request.
+    @PostMapping({"/products", "/products/digital"}) public Product createDigitalProduct(@RequestBody DigitalProduct digitalProduct) { return productService.createDigitalProduct(digitalProduct); }
 }

@@ -14,6 +14,12 @@ public class ProductService {
     public List<Product> getAllProducts() {
         return products;
     }
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>(); for (Product p : products)
+        {        summaries.add(p.getSummary());
+        }
+        return summaries;
+    }
 
     public Product addProduct(Product product) {
         product.setId(nextId++);
