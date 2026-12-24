@@ -37,12 +37,17 @@ public class PhysicalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        double capped = Math.min(rate, 0.20);
-        this.discountedPrice = getPrice() * (1 - capped);
+        this.discountedPrice = calculateDiscountedPrice(rate);
     }
 
     @Override
     public double getDiscountedPrice() {
         return discountedPrice;
+    }
+    // A price set after construction (e.g. from JSON) starts without a discount.
+    @Override
+    public void setPrice(double price) {
+        super.setPrice(price);
+        this.discountedPrice = price;
     }
 }

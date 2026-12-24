@@ -12,9 +12,10 @@ public class DigitalProduct extends Product implements Discountable {
 
     public DigitalProduct(Long id, String name, double price,
                           String downloadUrl, double fileSizeMB) {
-        super(id, name, price); // MUST be the first statement
+        super(id, name, price);
         this.downloadUrl = downloadUrl;
         this.fileSizeMB = fileSizeMB;
+        this.discountedPrice = price;
     }
 
     public String getDownloadUrl() {
@@ -38,7 +39,7 @@ public class DigitalProduct extends Product implements Discountable {
 
     @Override
     public void applyDiscount(double rate) {
-        this.discountedPrice = getPrice() * (1 - rate);
+        this.discountedPrice = calculateDiscountedPrice(rate);
     }
 
     @Override
@@ -51,6 +52,6 @@ public class DigitalProduct extends Product implements Discountable {
     public void setPrice(double price) {
         super.setPrice(price);
         this.discountedPrice = price;
-    }
-}
+
+    }}
 
