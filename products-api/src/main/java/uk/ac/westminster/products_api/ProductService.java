@@ -1,51 +1,55 @@
 package uk.ac.westminster.products_api;
 
 import org.springframework.stereotype.Service;
+import uk.ac.westminster.products_api.exception.ProductNotFoundException;
+import uk.ac.westminster.products_api.repository.ProductRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
-    private final List<Product> products = new ArrayList<>();
-    private Long nextId = 1L;
+    private final ProductRepository repository;
 
-    public List<Product> getAllProducts() {
-        return products;
+    public ProductService(ProductRepository repository) {
+        this.repository = repository;
     }
-    public List<String> getAllSummaries() {
-        List<String> summaries = new ArrayList<>(); for (Product p : products)
-        {        summaries.add(p.getSummary());
-        }
-        return summaries;
+
+    public List<Product> findAll() {
+        return repository.findAll();
+    }
+
+    public Product findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     public Product addProduct(Product product) {
-        product.setId(nextId++);
-        products.add(product);
-        return product;
-    }
-
-    public Optional<Product> getProductById(Long id) {
-        return products.stream()
-                .filter(p -> p.getId() != null && p.getId().equals(id))
-                .findFirst();
+        return repository.save(product);
     }
 
     public void deleteProduct(Long id) {
-        products.removeIf(p -> p.getId() != null && p.getId().equals(id));
+        findById(id);
+        repository.delete(id);
     }
 
     public List<Product> findByName(String name) {
-        return products.stream()
+        return repository.findAll().stream()
                 .filter(p -> p.getName() != null && p.getName().contains(name))
                 .toList();
     }
 
-    public Product createDigitalProduct(DigitalProduct digitalProduct) {
-        digitalProduct.setId(nextId++);
-        products.add(digitalProduct);
-        return digitalProduct;
+    public List<String> getAllSummaries() {
+        List<String> summaries = new ArrayList<>();
+        for (Product p : repository.findAll()) {
+            summaries.add(p.getSummary());
+        }
+        return summaries;
+    }
+
+    public Product createDigitalProduct(DigitalProduct product) {
+        // Both POST routes create a new product, even if the client sends an ID.
+        product.setId(null);
+        return addProduct(product);
     }
 }

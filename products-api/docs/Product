@@ -2,60 +2,146 @@
 
 ```mermaid
 classDiagram
+
     class Product {
+        <<abstract>>
         -id : Long
         -name : String
         -price : double
         +Product()
         +Product(id : Long, name : String, price : double)
-        +getId() : Long
-        +getName() : String
-        +setName(name : String) : void
-        +getPrice() : double
-        +setPrice(price : double) : void
-        +setId(id : Long) : void
+        +getId() Long
+        +setId(id : Long) void
+        +getName() String
+        +setName(name : String) void
+        +getPrice() double
+        +setPrice(price : double) void
+        +getSummary() String*
+    }
+
+    class Discountable {
+        <<interface>>
+        +applyDiscount(rate : double) void
+        +getDiscountedPrice() double
     }
 
     class DigitalProduct {
         -downloadUrl : String
         -fileSizeMB : double
+        -discountedPrice : double
         +DigitalProduct()
         +DigitalProduct(id : Long, name : String, price : double, downloadUrl : String, fileSizeMB : double)
-        +getDownloadUrl() : String
-        +getFileSizeMB() : double
+        +getDownloadUrl() String
+        +setDownloadUrl(downloadUrl : String) void
+        +getFileSizeMB() double
+        +setFileSizeMB(fileSizeMB : double) void
+        +getSummary() String
+        +applyDiscount(rate : double) void
+        +getDiscountedPrice() double
+        +setPrice(price : double) void
     }
 
     class PhysicalProduct {
         -weightKg : double
         -dimensions : String
+        -discountedPrice : double
         +PhysicalProduct()
         +PhysicalProduct(id : Long, name : String, price : double, weightKg : double, dimensions : String)
-        +getWeightKg() : double
-        +setWeightKg(weightKg : double) : void
-        +getDimensions() : String
-        +setDimensions(dimensions : String) : void
+        +getWeightKg() double
+        +setWeightKg(weightKg : double) void
+        +getDimensions() String
+        +setDimensions(dimensions : String) void
+        +getSummary() String
+        +applyDiscount(rate : double) void
+        +getDiscountedPrice() double
+        +setPrice(price : double) void
+    }
+
+    class ProductRepository {
+        <<interface>>
+        +findAll() List~Product~
+        +findById(id : Long) Optional~Product~
+        +save(product : Product) Product
+        +delete(id : Long) void
+    }
+
+    class InMemoryProductRepository {
+        -store : Map
+        -nextId : Long
+        +InMemoryProductRepository()
+        +findAll() List~Product~
+        +findById(id : Long) Optional~Product~
+        +save(product : Product) Product
+        +delete(id : Long) void
     }
 
     class ProductService {
-        -products : List<Product>
-        -nextId : Long
-        +getAllProducts() : List<Product>
-        +addProduct(product : Product) : Product
-        +getProductById(id : Long) : Optional<Product>
-        +deleteProduct(id : Long) : void
-        +findByName(name : String) : List<Product>
+        -repository : ProductRepository
+        +ProductService(repository : ProductRepository)
+        +findAll() List~Product~
+        +findById(id : Long) Product
+        +addProduct(product : Product) Product
+        +deleteProduct(id : Long) void
+        +findByName(name : String) List~Product~
+        +getAllSummaries() List~String~
+        +createDigitalProduct(product : DigitalProduct) Product
     }
 
     class ProductController {
         -productService : ProductService
-        +getAllProducts() : List<Product>
-        +getProductById(id : Long) : Product
-        +deleteProduct(id : Long) : void
-        +search(name : String) : List<Product>
+        +ProductController(productService : ProductService)
+        +getAllProducts() List~Product~
+        +getSummaries() List~String~
+        +getProductById(id : Long) Product
+        +deleteProduct(id : Long) void
+        +search(name : String) List~Product~
+        +createDigitalProduct(product : DigitalProduct) Product
     }
 
+    class ProductNotFoundException {
+        +ProductNotFoundException(id : Long)
+    }
+
+    class RuntimeException {
+    }
+
+    class ErrorResponse {
+        -message : String
+        -status : int
+        -timestamp : LocalDateTime
+        +ErrorResponse(message : String, status : int)
+        +getMessage() String
+        +getStatus() int
+        +getTimestamp() LocalDateTime
+    }
+
+    class GlobalExceptionHandler {
+        +handleNotFound(ex : ProductNotFoundException) ResponseEntity~ErrorResponse~
+    }
+
+    %% Inheritance
     Product <|-- DigitalProduct
     Product <|-- PhysicalProduct
-    ProductService o-- Product
-    ProductController --> ProductService
+
+    %% Interface Implementation
+    Discountable <|.. DigitalProduct
+    Discountable <|.. PhysicalProduct
+
+    %% Repository Implementation
+    ProductRepository <|.. InMemoryProductRepository
+
+    %% Dependency Injection
+    ProductController ..> ProductService
+    ProductService ..> ProductRepository
+
+    %% Exception Handling
+    RuntimeException <|-- ProductNotFoundException
+    ProductService ..> ProductNotFoundException : throws
+    GlobalExceptionHandler ..> ProductNotFoundException : handles
+    GlobalExceptionHandler ..> ErrorResponse : creates
+
+    %% Repository Storage
+    InMemoryProductRepository o-- Product : stores
+
+    note for InMemoryProductRepository "store is a Map of Long IDs to Product objects"
 ```
