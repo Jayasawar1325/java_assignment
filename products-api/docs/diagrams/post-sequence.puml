@@ -1,0 +1,48 @@
+@startuml
+hide footbox
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #16344C
+skinparam defaultFontSize 15
+skinparam titleFontColor #0B3552
+skinparam titleFontSize 21
+skinparam ArrowColor #224660
+skinparam ArrowFontColor #19394F
+skinparam NoteBackgroundColor #FFF2DD
+skinparam NoteBorderColor #D7A15E
+skinparam NoteFontColor #63411A
+skinparam NoteFontSize 13
+skinparam ActorBorderColor #214A67
+skinparam ActorBackgroundColor #E1EDF7
+skinparam ActorFontStyle bold
+skinparam ParticipantBorderColor #235574
+skinparam ParticipantBackgroundColor #E0F0FA
+skinparam ParticipantFontStyle bold
+skinparam SequenceLifeLineBorderColor #8398A7
+skinparam SequenceMessageAlign center
+skinparam SequenceArrowFontSize 15
+skinparam ParticipantPadding 13
+skinparam BoxPadding 8
+skinparam SequenceMessagePadding 7
+skinparam ResponseMessageBelowArrow false
+title POST /products
+actor Client
+participant ProductController as C
+participant ProductService as S
+participant ProductRepository as R #DDF4EB
+
+Client -> C : POST /products\n{name, price, downloadUrl, fileSizeMB}
+C -> S : createDigitalProduct(product)
+note over S #F3F7FB
+  Clears the client ID, then
+  calls addProduct(product) internally.
+end note
+S -> R : save(product)
+R --[#007366]>> S : saved product with ID 3
+S --[#007366]>> C : saved product
+C --[#007366]>> Client : 201 Created\n{id: 3, name: "Study notes", …}
+legend bottom
+  ProductRepository is implemented by InMemoryProductRepository. ID 3 is from a fresh start.
+endlegend
+@enduml

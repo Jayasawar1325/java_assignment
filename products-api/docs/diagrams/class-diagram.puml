@@ -1,0 +1,128 @@
+@startuml
+hide footbox
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontColor #16344C
+skinparam defaultFontSize 15
+skinparam titleFontColor #0B3552
+skinparam titleFontSize 21
+skinparam ArrowColor #224660
+skinparam ArrowFontColor #19394F
+skinparam NoteBackgroundColor #FFF2DD
+skinparam NoteBorderColor #D7A15E
+skinparam NoteFontColor #63411A
+skinparam NoteFontSize 13
+skinparam ActorBorderColor #214A67
+skinparam ActorBackgroundColor #E1EDF7
+skinparam ActorFontStyle bold
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F6F9FC
+skinparam classBorderColor #254E6D
+skinparam classHeaderBackgroundColor #DCEBF6
+skinparam classFontColor #133450
+skinparam classFontStyle bold
+skinparam classFontSize 16
+skinparam classAttributeFontSize 14
+skinparam classAttributeFontColor #16344C
+skinparam nodesep 30
+skinparam ranksep 35
+skinparam packageStyle rectangle
+skinparam packageBorderColor #96B2C6
+skinparam packageFontColor #184D6A
+skinparam packageFontStyle bold
+skinparam packageBackgroundColor #FFFFFF
+title Products API   /   Classes and dependencies
+class ProductController <<RestController>> {
+  - productService : ProductService
+  + getAllProducts() : List<Product>
+  + getSummaries() : List<String>
+  + getProductById(id : Long) : Product
+  + deleteProduct(id : Long) : void
+  + search(name : String) : List<Product>
+  + createDigitalProduct(product : DigitalProduct) : Product
+}
+class ProductService <<Service>> {
+  - repository : ProductRepository
+  + findAll() : List<Product>
+  + findById(id : Long) : Product
+  + addProduct(product : Product) : Product
+  + deleteProduct(id : Long) : void
+  + findByName(name : String) : List<Product>
+  + getAllSummaries() : List<String>
+  + createDigitalProduct(product : DigitalProduct) : Product
+}
+interface ProductRepository <<interface>> #DEF4EB {
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + save(product : Product) : Product
+  + delete(id : Long) : void
+}
+class InMemoryProductRepository <<Repository>> {
+  - store : Map<Long, Product>
+  - nextId : Long
+  + save(product : Product) : Product
+  + findAll() : List<Product>
+  + findById(id : Long) : Optional<Product>
+  + delete(id : Long) : void
+}
+class GlobalExceptionHandler <<RestControllerAdvice>> #FFF1DE {
+  + handleNotFound(ex : ProductNotFoundException)\n  : ResponseEntity<ErrorResponse>
+}
+class ErrorResponse #FFF1DE {
+  - message : String
+  - status : int
+  - timestamp : LocalDateTime
+}
+class ProductNotFoundException #FFF1DE {
+  + ProductNotFoundException(id : Long)
+}
+class RuntimeException <<Java>>
+abstract class Product <<abstract>> {
+  - id : Long
+  - name : String
+  - price : double
+  + setPrice(price : double) : void
+  - {static} checkedPrice(price : double) : double
+  # calculateDiscountedPrice(rate : double) : double
+  + {abstract} getSummary() : String
+}
+interface Discountable <<interface>> #DEF4EB {
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+}
+class DigitalProduct {
+  - downloadUrl : String
+  - fileSizeMB : double
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+  + setPrice(price : double) : void
+}
+class PhysicalProduct {
+  - weightKg : double
+  - dimensions : String
+  - discountedPrice : double
+  + getSummary() : String
+  + applyDiscount(rate : double) : void
+  + getDiscountedPrice() : double
+  + setPrice(price : double) : void
+}
+ProductController --> ProductService
+ProductService --> ProductRepository
+ProductRepository <|.. InMemoryProductRepository
+ProductService .right.> ProductNotFoundException : throws
+GlobalExceptionHandler ..> ProductNotFoundException : handles
+GlobalExceptionHandler .right.> ErrorResponse : creates
+ProductNotFoundException --|> RuntimeException
+ProductRepository ..> Product : uses
+Product <|-- DigitalProduct
+Product <|-- PhysicalProduct
+Discountable <|.. DigitalProduct
+Discountable <|.. PhysicalProduct
+legend bottom
+  Product endpoints and shared error handling. Routine accessors and most constructors omitted.
+endlegend
+@enduml
